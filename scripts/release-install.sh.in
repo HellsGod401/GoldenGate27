@@ -1,0 +1,50 @@
+#!/bin/bash
+# Release asset. The last line starts installation only after the complete function is read.
+set -euo pipefail
+
+install_goldengate() {
+    local version='@VERSION@'
+    local digest='@DIGEST@'
+    local base="$HOME/.local/share"
+    local target="$base/GoldenGate27-$version"
+    local archive="GoldenGate27-$version.tar.gz"
+    local url="https://github.com/HellsGod401/GoldenGate27/releases/download/$version"
+    local active="$base/cinnamon/applets/goldengate@local"
+
+    if (( EUID == 0 )); then
+        echo 'Запустите команду от обычного пользователя без sudo.' >&2
+        return 1
+    fi
+    if [[ ${XDG_SESSION_TYPE:-} != x11 || ${XDG_CURRENT_DESKTOP:-} != *Cinnamon* ]]; then
+        echo 'Откройте терминал в сеансе Cinnamon на X11.' >&2
+        return 1
+    fi
+    umask 077
+    mkdir -p "$base"
+    exec 9>"$base/.goldengate27.lock"
+    flock -n 9 || { echo 'Другая установка уже выполняется.' >&2; return 1; }
+
+    if [[ -L "$active" && $(readlink -f "$active") != "$target/applets/goldengate@local" ]]; then
+        echo "Обнаружена другая установка GoldenGate27 в $(dirname "$(dirname "$(readlink -f "$active")")")."
+        echo 'Для переноса сначала выполните restore.sh в прежней папке и войдите в сеанс заново.' >&2
+        return 1
+    fi
+    if [[ ! -e "$target" && ! -L "$target" ]]; then
+        stage=$(mktemp -d "$base/.goldengate27.XXXXXXXX")
+        trap 'rm -rf -- "$stage"' EXIT
+        echo "Загрузка GoldenGate27 $version…"
+        wget --https-only --timeout=45 --tries=3 -nv -O "$stage/$archive" "$url/$archive"
+        (cd "$stage" && printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -)
+        tar -xzf "$stage/$archive" --no-same-owner -C "$stage"
+        printf '%s\n' "$digest" > "$stage/GoldenGate27/.release-sha256"
+        mv -T "$stage/GoldenGate27" "$target"
+    fi
+    if [[ -L "$target" || ! -f "$target/.release-sha256" || $(<"$target/.release-sha256") != "$digest" ]]; then
+        echo "Папка занята другой сборкой: $target" >&2
+        return 1
+    fi
+    bash "$target/install.sh"
+    printf 'Папка проекта: %s\nВосстановление: bash %q\n' "$target" "$target/restore.sh"
+}
+
+install_goldengate

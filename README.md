@@ -1,4 +1,4 @@
-# GoldenGate27 · версия 4 для Linux Mint 27
+# GoldenGate27 · v4.2 для Linux Mint 27
 
 
 [Установка](#установка-на-чистый-linux-mint) · [Скриншоты](#скриншоты) · [Launchpad](#launchpad) · [Восстановление](#восстановление-после-установки)
@@ -7,16 +7,23 @@
 
 ## Установка на чистый Linux Mint
 
-1. Установите [Linux Mint 27 Cinnamon](https://linuxmint.com/download.php) по [официальной инструкции](https://linuxmint-installation-guide.readthedocs.io/en/latest/). Для GoldenGate27 нужен сеанс **Cinnamon на X11** и Cinnamon **6.8.x**. Проверка проводилась с Cinnamon 6.8.7.
-2. Распакуйте архив GoldenGate27 в постоянную папку, например в «Документы». Можно также клонировать репозиторий командой `git clone https://github.com/HellsGod401/GoldenGate27.git`. Откройте терминал внутри Cinnamon и перейдите в распакованную папку.
-3. Выполните команду от своего пользователя.
+Для установки нужны **Linux Mint 27 Cinnamon, Cinnamon 6.8.x, сеанс X11** и доступ в интернет. Проверено на Cinnamon 6.8.7. [Загрузить Linux Mint](https://linuxmint.com/download.php) · [Инструкция по установке ОС](https://linuxmint-installation-guide.readthedocs.io/en/latest/)
 
-   ```bash
-   bash install.sh
-   ```
+Откройте терминал Cinnamon и выполните от обычного пользователя одну команду.
 
-4. Выйдите из сеанса Cinnamon и войдите снова. Верхняя панель и карточки появятся на рабочем столе, а Plank запустится при входе.
-5. Чтобы настроить погоду на свой город, щёлкните правой кнопкой мыши по виджету, откройте его настройки и выберите источник и местоположение. Для Open-Meteo координаты вводятся в формате `широта,долгота`.
+```bash
+bash <(wget -nv -O- https://github.com/HellsGod401/GoldenGate27/releases/download/v4.2.0/install.sh)
+```
+
+Команда скачает архив v4.2.0, проверит SHA-256 и установит профиль в `~/.local/share/GoldenGate27-v4.2.0`. Если APT запросит пароль или подтверждение установки пакетов, следуйте подсказкам терминала. После установки выйдите из сеанса и войдите снова. Нажмите **Super + A**, чтобы открыть Launchpad. Для местной погоды выберите город в настройках виджета. Для Open-Meteo координаты вводятся в формате `широта,долгота`.
+
+**Вернуть прежний рабочий стол** после установки одной командой можно так.
+
+```bash
+bash ~/.local/share/GoldenGate27-v4.2.0/restore.sh
+```
+
+После восстановления повторно войдите в сеанс. Если уже установлена другая сборка, сначала запустите её `restore.sh` из прежней папки и войдите заново. Для ручной установки скачайте [архив и SHA256SUMS](https://github.com/HellsGod401/GoldenGate27/releases/tag/v4.2.0), проверьте архив, распакуйте в постоянное место и выполните `bash install.sh` внутри папки GoldenGate27.
 
 Установщик проверяет сеанс и использует `sudo` только для установки недостающих пакетов из настроенных репозиториев APT. Для первой установки нужен интернет. Календарь, погода и скругления окон загружаются из каталога Cinnamon Spices с проверкой SHA-256. Уже установленные экземпляры используются повторно. При отсутствии WhiteSur стандартные значки берутся из Mint-Y. Источники дополнений: [Calendar Desklet](https://cinnamon-spices.linuxmint.com/desklets/view/40), [Weather](https://cinnamon-spices.linuxmint.com/desklets/view/20), [Rounded Corners](https://cinnamon-spices.linuxmint.com/extensions/view/117).
 
