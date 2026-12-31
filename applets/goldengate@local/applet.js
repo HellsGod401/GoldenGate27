@@ -178,6 +178,23 @@ function fromApplication(host,w){
  return total>0;
 }
 
+// Muffin can return a null Cairo surface before the first frame. GDK's
+// nullable pixbuf API also handles windows that vanish while being sampled.
+function glassWindow(actor) {
+ const xid = actor.meta_window?.get_xwindow();
+ if (!xid) return null;
+ imports.gi.versions.GdkX11 = '3.0';
+ const native = imports.gi.GdkX11.X11Window.foreign_new_for_display(Gdk.Display.get_default(), xid);
+ if (!native || native.is_destroyed() || !native.is_viewable()) return null;
+ return native;
+}
+
+function readGlassRegion(native, x, y, width, height) {
+ if (!native || native.is_destroyed() || x < 0 || y < 0 ||
+     x + width > native.get_width() || y + height > native.get_height()) return null;
+ return Gdk.pixbuf_get_from_window(native, x, y, width, height);
+}
+
 // Only watch damage while this menu covers the active window. Never sample the menu itself.
 function watchGlass(bg,tiny,x,y,w,h){
  const source=global.display.focus_window?.get_compositor_private();
@@ -187,7 +204,6 @@ function watchGlass(bg,tiny,x,y,w,h){
  let right=Math.min(x+w,Math.floor(source.x+source.width)),bottom=Math.min(y+h,Math.floor(source.y+source.height));
  const width=right-left,height=bottom-top;
  if(width<32||height<32||width*height>175000)return;
- const clip=new imports.gi.cairo.RectangleInt({x:Math.round(left-source.x),y:Math.round(top-source.y),width,height});
  const px=Math.round((left-x)*tiny.width/w),py=Math.round((top-y)*tiny.height/h);
  const tw=Math.min(tiny.width-px,Math.round(width*tiny.width/w)),th=Math.min(tiny.height-py,Math.round(height*tiny.height/h));
  if(tw<2||th<2)return;
@@ -203,9 +219,10 @@ function watchGlass(bg,tiny,x,y,w,h){
   try{
    if(Main.screensaverController?.locked||!bg.mapped||!source.visible||source.meta_window!==global.display.focus_window||source.x!==origX||source.y!==origY){clear();return false;}
    let start=GLib.get_monotonic_time();
-   const surface=source.get_image(clip);
-   if(!surface){clear();return false;}
-   let part=Gdk.pixbuf_get_from_surface(surface,0,0,width,height);
+   const native = glassWindow(source);
+   if (!native) {clear();return false;}
+   const [valid, originX, originY] = native.get_origin();
+   const part = valid ? readGlassRegion(native, left-originX, top-originY, width, height) : null;
    if(!part){clear();return false;}
    const patch=part.scale_simple(tw,th,GdkPixbuf.InterpType.BILINEAR);
    patch.composite(tiny,px,py,tw,th,px,py,1,1,GdkPixbuf.InterpType.NEAREST,255);
@@ -297,9 +314,7 @@ class DockGlass {
   try{
    const a=this.p;if(!a||!ggPreferences.dock||!a.mapped||a.height<70||a.width<150||a.y+a.height<global.screen_height-2||Main.screensaverController?.locked){this.hide();return;}
    const width=Math.floor(a.width),height=Math.floor(a.height);
-   const img=a.get_texture().get_image(new imports.gi.cairo.RectangleInt({x:0,y:height-34,width,height:1}));
-   if(!img){this.hide();return;}
-   const px=Gdk.pixbuf_get_from_surface(img,0,0,width,1);
+   const px = readGlassRegion(glassWindow(a), 0, height-34, width, 1);
    if(!px?.has_alpha){this.hide();return;}
    this.reads++;
    const bytes=px.get_pixels();let l=0,r=width-1;
@@ -363,15 +378,18 @@ class DockGlass {
     this.schedule(100);
    }));
    this.sources.push([a,ids]);
-   const ax=Math.round(a.x),ay=Math.round(a.y),l=Math.max(x,ax),t=Math.max(y,ay);
-   const width=Math.min(x+w,ax+Math.floor(a.width))-l,height=Math.min(y+h,ay+Math.floor(a.height))-t;
+   const native = glassWindow(a);
+   if (!native) continue;
+   const [valid, ax, ay] = native.get_origin();
+   if (!valid) continue;
+   const l = Math.max(x, ax), t = Math.max(y, ay);
+   const width = Math.min(x+w, ax+native.get_width())-l;
+   const height = Math.min(y+h, ay+native.get_height())-t;
    if(width<6||height<6)continue;
    const tx=Math.max(0,Math.round((l-x)*scaleX)),ty=Math.max(0,Math.round((t-y)*scaleY));
    const tw=Math.min(W-tx,Math.round(width*scaleX)),th=Math.min(H-ty,Math.round(height*scaleY));
    if(tw<1||th<1)continue;
-   const surface=a.get_texture()?.get_image(new imports.gi.cairo.RectangleInt({x:l-ax,y:t-ay,width,height}));
-   if(!surface)continue;
-   const src=Gdk.pixbuf_get_from_surface(surface,0,0,width,height);
+   const src = readGlassRegion(native, l-ax, t-ay, width, height);
    if(!src)continue;
    src.composite(tiny,tx,ty,tw,th,tx,ty,tw/width,th/height,GdkPixbuf.InterpType.BILINEAR,255);
    ids.push(a.connect('damaged',()=>this.schedule(this.delay)));this.samples++;

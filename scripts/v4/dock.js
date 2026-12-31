@@ -48,9 +48,7 @@ class DockGlass {
   try{
    const a=this.p;if(!a||!ggPreferences.dock||!a.mapped||a.height<70||a.width<150||a.y+a.height<global.screen_height-2||Main.screensaverController?.locked){this.hide();return;}
    const width=Math.floor(a.width),height=Math.floor(a.height);
-   const img=a.get_texture().get_image(new imports.gi.cairo.RectangleInt({x:0,y:height-34,width,height:1}));
-   if(!img){this.hide();return;}
-   const px=Gdk.pixbuf_get_from_surface(img,0,0,width,1);
+   const px = readGlassRegion(glassWindow(a), 0, height-34, width, 1);
    if(!px?.has_alpha){this.hide();return;}
    this.reads++;
    const bytes=px.get_pixels();let l=0,r=width-1;
@@ -114,15 +112,18 @@ class DockGlass {
     this.schedule(100);
    }));
    this.sources.push([a,ids]);
-   const ax=Math.round(a.x),ay=Math.round(a.y),l=Math.max(x,ax),t=Math.max(y,ay);
-   const width=Math.min(x+w,ax+Math.floor(a.width))-l,height=Math.min(y+h,ay+Math.floor(a.height))-t;
+   const native = glassWindow(a);
+   if (!native) continue;
+   const [valid, ax, ay] = native.get_origin();
+   if (!valid) continue;
+   const l = Math.max(x, ax), t = Math.max(y, ay);
+   const width = Math.min(x+w, ax+native.get_width())-l;
+   const height = Math.min(y+h, ay+native.get_height())-t;
    if(width<6||height<6)continue;
    const tx=Math.max(0,Math.round((l-x)*scaleX)),ty=Math.max(0,Math.round((t-y)*scaleY));
    const tw=Math.min(W-tx,Math.round(width*scaleX)),th=Math.min(H-ty,Math.round(height*scaleY));
    if(tw<1||th<1)continue;
-   const surface=a.get_texture()?.get_image(new imports.gi.cairo.RectangleInt({x:l-ax,y:t-ay,width,height}));
-   if(!surface)continue;
-   const src=Gdk.pixbuf_get_from_surface(surface,0,0,width,height);
+   const src = readGlassRegion(native, l-ax, t-ay, width, height);
    if(!src)continue;
    src.composite(tiny,tx,ty,tw,th,tx,ty,tw/width,th/height,GdkPixbuf.InterpType.BILINEAR,255);
    ids.push(a.connect('damaged',()=>this.schedule(this.delay)));this.samples++;
