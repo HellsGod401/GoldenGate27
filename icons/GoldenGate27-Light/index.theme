@@ -1,6 +1,6 @@
 [Icon Theme]
 Name=GoldenGate27-Light
-Inherits=WhiteSur-light,WhiteSur,hicolor
+Inherits=WhiteSur-light,WhiteSur,Mint-Y,hicolor
 Directories=scalable/apps
 [scalable/apps]
 Size=64

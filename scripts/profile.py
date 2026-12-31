@@ -4,6 +4,7 @@ from pathlib import Path as P
 from gi.repository import Gio,GLib
 R=P(__file__).resolve().parents[1];os.chdir(R)
 H=P.home();D=H/'.local/share';C=H/'.config';B=R/'backups/original'
+(R/'logs').mkdir(exist_ok=True)
 lock=open(R/'logs/install.lock','w');fcntl.flock(lock,fcntl.LOCK_EX)
 J=B/'settings.json'; A=D/'cinnamon/applets/goldengate@local'
 def save(p,s):
@@ -76,13 +77,18 @@ def folder_icons(remove=False):
   uri=(R/'configs'/(svg+'.svg')).as_uri()
   current=obj.query_info(attr,Gio.FileQueryInfoFlags.NONE,None).get_attribute_string(attr)
   if remove and current==uri:sh('gio','set','-t','unset',str(path),attr)
-  if not remove and not current:obj.set_attribute_string(attr,uri,Gio.FileQueryInfoFlags.NONE,None)
+  if not remove and not current:
+   try:obj.set_attribute_string(attr,uri,Gio.FileQueryInfoFlags.NONE,None)
+   except GLib.Error as error:
+    if not error.matches(Gio.io_error_quark(),Gio.IOErrorEnum.NOT_SUPPORTED):raise
 def finder():
  for title,note in [('AirDrop','Передача AirDrop недоступна. Это локальная папка.'),('iCloud Drive','Локальная папка. Синхронизация с iCloud отключена и не настроена.')]:
   p=places/title;p.mkdir(parents=True,exist_ok=True)
   (p/'О папке.txt').write_text(note+'\n')
  folder_icons()
- old=[v for v in book.read_text().splitlines() if v!=P(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)).as_uri() or v in (B/'bookmarks').read_text().splitlines()];special=[(places/'AirDrop').as_uri()+' AirDrop', 'file:///usr/share/applications Applications', (places/'iCloud Drive').as_uri()+' iCloud Drive', 'computer:/// Locations']
+ desktop=GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)
+ desktop_uri=P(desktop).as_uri() if desktop else None
+ old=[v for v in book.read_text().splitlines() if v!=desktop_uri or v in (B/'bookmarks').read_text().splitlines()];special=[(places/'AirDrop').as_uri()+' AirDrop', 'file:///usr/share/applications Applications', (places/'iCloud Drive').as_uri()+' iCloud Drive', 'computer:/// Locations']
  for k in ['DOCUMENTS','DOWNLOAD','MUSIC','PICTURES','VIDEOS']:
   path=GLib.get_user_special_dir(getattr(GLib.UserDirectory,'DIRECTORY_'+k))
   if path and P(path).exists():special.insert(2 if k=='DESKTOP' else len(special)-2,P(path).as_uri())
@@ -134,15 +140,16 @@ def restore():
   if p.is_dir() and not list(p.iterdir()):p.rmdir()
  J.rename(B/('restored-'+str(time.time_ns())+'.json'))
  print('Настройки восстановлены. При необходимости войдите в сеанс заново.')
-cmd=sys.argv[1]
-if cmd=='helpers':pass
-elif cmd=='restore':restore()
-elif cmd in ('Dark','Light'):switch(cmd)
-elif cmd=='install':
- for fn in (install,panel,dock,finder,window):
-  print(fn.__name__,flush=True);fn();time.sleep(.7)
- switch('Dark')
-elif cmd=='folder-icons':folder_icons()
-elif cmd in ['base','panel','dock','finder','window']:
- dict(base=install,panel=panel,dock=dock,finder=finder,window=window)[cmd]()
-else:raise ValueError(cmd)
+if __name__=='__main__':
+ cmd=sys.argv[1]
+ if cmd=='helpers':pass
+ elif cmd=='restore':restore()
+ elif cmd in ('Dark','Light'):switch(cmd)
+ elif cmd=='install':
+  for fn in (install,panel,dock,finder,window):
+   print(fn.__name__,flush=True);fn();time.sleep(.7)
+  switch('Dark')
+ elif cmd=='folder-icons':folder_icons()
+ elif cmd in ['base','panel','dock','finder','window']:
+  dict(base=install,panel=panel,dock=dock,finder=finder,window=window)[cmd]()
+ else:raise ValueError(cmd)

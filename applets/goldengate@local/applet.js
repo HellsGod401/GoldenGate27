@@ -499,15 +499,18 @@ class GlassCards {
   if(!ggPreferences.widgets){if(this.minute)Loop.source_remove(this.minute);this.minute=0;this.remove();return;}
   this.dark=this.theme.get_string('name').endsWith('Dark');
   this.remove();
-  for(let [id,uuid] of [['1','calendar@deeppradhan'],['2','bbcwx@oak-wood.co.uk']]){
+  const desklets=global.settings.get_strv('enabled-desklets').map(entry=>entry.split(':'));
+  for(const uuid of ['calendar@deeppradhan','bbcwx@oak-wood.co.uk']){
+   const id=desklets.find(entry=>entry[0]===uuid)?.[1];
+   if(id==null)continue;
    let d;try{d=imports.ui.deskletManager.get_object_for_instance(id);}catch(e){continue;}
    if(!d||d._uuid!==uuid)continue;
-   const view=id==='1'?this.calendar(d):this.weather(d);
+   const view=uuid==='calendar@deeppradhan'?this.calendar(d):this.weather(d);
    const item={d,view,signals:[],gone:false};
    this.cards.push(item);
    const connect=(o,s,f)=>{if(o)item.signals.push([o,o.connect(s,f)]);};
    connect(d.actor,'destroy',()=>{item.gone=true;this.tries=0;this.queue();});
-   if(id==='1')connect(d.actor,'button-release-event',(_,e)=>{if(e.get_button()===1&&this.offset&&!(e.get_source() instanceof St.Button)&&!(e.get_source().get_parent() instanceof St.Button)){this.offset=0;this.queue();}return Clutter.EVENT_PROPAGATE;});
+   if(uuid==='calendar@deeppradhan')connect(d.actor,'button-release-event',(_,e)=>{if(e.get_button()===1&&this.offset&&!(e.get_source() instanceof St.Button)&&!(e.get_source().get_parent() instanceof St.Button)){this.offset=0;this.queue();}return Clutter.EVENT_PROPAGATE;});
    d.content.hide();d.actor.add_child(view);
   }
   if(this.cards.length<2&&this.tries++<12)this.queue();
@@ -689,7 +692,11 @@ class GGGenie {
 class Bar extends Applet.TextIconApplet {
  constructor(meta,o,h,id){
   super(o,h,id);
-  this.role=roles[Number(id)-17];
+  const appletIds=global.settings.get_strv('enabled-applets')
+   .map(entry=>entry.split(':'))
+   .filter(entry=>entry[3]===meta.uuid)
+   .map(entry=>Number(entry[4])).sort((a,b)=>a-b);
+  this.role=roles[appletIds.indexOf(Number(id))]||'App';
   this.root=imports.byteArray.toString(GLib.file_get_contents(meta.path+'/root.txt')[1]).trim();
   this.menuManager=new Popup.PopupMenuManager(this);
   this.menu=new Applet.AppletPopupMenu(this,o);
@@ -707,7 +714,7 @@ class Bar extends Applet.TextIconApplet {
   });
   if(this.role!=='Control'){
    this.actor.connect('enter-event',()=>{
-    for(let i of [25,17,18,19,20,21,22,23]){
+    for(const i of appletIds.filter((_,index)=>roles[index]!=='Control')){
      const other=imports.ui.appletManager.get_object_for_instance(String(i));
      if(other&&other!==this&&other.menu?.isOpen&&other.root===this.root){
       other.menu.close(false);this.on_applet_clicked();break;
@@ -724,7 +731,7 @@ class Bar extends Applet.TextIconApplet {
    this.set_applet_icon_symbolic_path(meta.path+'/controls-symbolic.svg');
    this.set_applet_tooltip('Пункт управления');
   }else if(this.role==='Apple'){
-   this.set_applet_icon_symbolic_path(meta.path+'/apple-symbolic.svg');
+   this.set_applet_icon_symbolic_path(meta.path+'/goldengate-symbolic.svg');
    this.set_applet_tooltip('Системное меню');
   }else{
    this.set_applet_label(this.role);

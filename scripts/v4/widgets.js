@@ -93,15 +93,18 @@ class GlassCards {
   if(!ggPreferences.widgets){if(this.minute)Loop.source_remove(this.minute);this.minute=0;this.remove();return;}
   this.dark=this.theme.get_string('name').endsWith('Dark');
   this.remove();
-  for(let [id,uuid] of [['1','calendar@deeppradhan'],['2','bbcwx@oak-wood.co.uk']]){
+  const desklets=global.settings.get_strv('enabled-desklets').map(entry=>entry.split(':'));
+  for(const uuid of ['calendar@deeppradhan','bbcwx@oak-wood.co.uk']){
+   const id=desklets.find(entry=>entry[0]===uuid)?.[1];
+   if(id==null)continue;
    let d;try{d=imports.ui.deskletManager.get_object_for_instance(id);}catch(e){continue;}
    if(!d||d._uuid!==uuid)continue;
-   const view=id==='1'?this.calendar(d):this.weather(d);
+   const view=uuid==='calendar@deeppradhan'?this.calendar(d):this.weather(d);
    const item={d,view,signals:[],gone:false};
    this.cards.push(item);
    const connect=(o,s,f)=>{if(o)item.signals.push([o,o.connect(s,f)]);};
    connect(d.actor,'destroy',()=>{item.gone=true;this.tries=0;this.queue();});
-   if(id==='1')connect(d.actor,'button-release-event',(_,e)=>{if(e.get_button()===1&&this.offset&&!(e.get_source() instanceof St.Button)&&!(e.get_source().get_parent() instanceof St.Button)){this.offset=0;this.queue();}return Clutter.EVENT_PROPAGATE;});
+   if(uuid==='calendar@deeppradhan')connect(d.actor,'button-release-event',(_,e)=>{if(e.get_button()===1&&this.offset&&!(e.get_source() instanceof St.Button)&&!(e.get_source().get_parent() instanceof St.Button)){this.offset=0;this.queue();}return Clutter.EVENT_PROPAGATE;});
    d.content.hide();d.actor.add_child(view);
   }
   if(this.cards.length<2&&this.tries++<12)this.queue();
