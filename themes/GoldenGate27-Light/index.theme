@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=GoldenGate27-Glass-Light
+[X-GNOME-Metatheme]
+GtkTheme=GoldenGate27-Glass-Light
+MetacityTheme=GoldenGate27-Glass-Light
+IconTheme=GoldenGate27-Light
+CursorTheme=WhiteSur-cursors
+ButtonLayout=close,minimize,maximize:

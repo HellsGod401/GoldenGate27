@@ -1,0 +1,6 @@
+/backups/
+/logs/
+/previews/
+/applets/goldengate@local/root.txt
+__pycache__/
+*.pyc

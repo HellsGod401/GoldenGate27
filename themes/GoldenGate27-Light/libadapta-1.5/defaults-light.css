@@ -1,0 +1,86 @@
+@define-color mint_accent #0c75de;
+@define-color mint_header #ebebed;
+@define-color mint_button_hover #ebebed;
+@define-color mint_button_unfocused #525255;
+
+/* GTK NAMED COLORS ---------------- use responsibly! */
+@define-color accent_bg_color @mint_accent;
+@define-color accent_fg_color white;
+@define-color accent_color @mint_accent;
+@define-color destructive_bg_color @red_3;
+@define-color destructive_fg_color white;
+@define-color destructive_color @red_4;
+@define-color success_bg_color @green_4;
+@define-color success_fg_color white;
+@define-color success_color #1b8553;
+@define-color warning_bg_color @yellow_5;
+@define-color warning_fg_color rgba(0, 0, 0, 0.8);
+@define-color warning_color #9c6e03;
+@define-color error_bg_color @red_3;
+@define-color error_fg_color white;
+@define-color error_color @red_4;
+@define-color window_bg_color #fafafa;
+@define-color window_fg_color rgba(0, 0, 0, 0.8);
+@define-color view_bg_color #ffffff;
+@define-color view_fg_color rgba(0, 0, 0, 0.8);
+@define-color headerbar_bg_color @window_bg_color;
+@define-color headerbar_fg_color rgba(0, 0, 0, 0.8);
+@define-color headerbar_border_color rgba(0, 0, 0, 0.8);
+@define-color headerbar_backdrop_color @window_bg_color;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.12);
+@define-color headerbar_darker_shade_color rgba(0, 0, 0, 0.12);
+@define-color sidebar_bg_color @mint_header;
+@define-color sidebar_fg_color rgba(0, 0, 0, 0.8);
+@define-color sidebar_backdrop_color @mint_header;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.07);
+@define-color sidebar_border_color rgba(0, 0, 0, 0.07);
+@define-color secondary_sidebar_bg_color #f3f3f3;
+@define-color secondary_sidebar_fg_color rgba(0, 0, 0, 0.8);
+@define-color secondary_sidebar_backdrop_color #f6f6f6;
+@define-color secondary_sidebar_shade_color rgba(0, 0, 0, 0.07);
+@define-color secondary_sidebar_border_color rgba(0, 0, 0, 0.07);
+@define-color card_bg_color #ffffff;
+@define-color card_fg_color rgba(0, 0, 0, 0.8);
+@define-color card_shade_color rgba(0, 0, 0, 0.07);
+@define-color dialog_bg_color #fafafa;
+@define-color dialog_fg_color rgba(0, 0, 0, 0.8);
+@define-color popover_bg_color #ffffff;
+@define-color popover_fg_color rgba(0, 0, 0, 0.8);
+@define-color popover_shade_color rgba(0, 0, 0, 0.07);
+@define-color thumbnail_bg_color #ffffff;
+@define-color thumbnail_fg_color rgba(0, 0, 0, 0.8);
+@define-color shade_color rgba(0, 0, 0, 0.07);
+@define-color scrollbar_outline_color white;
+
+@define-color theme_selected_bg_color #007aff;
+@define-color accent_bg_color #007aff;
+@define-color window_bg_color #f6f6f8;
+@define-color headerbar_bg_color #fbfbfd;
+@define-color sidebar_bg_color #eaeaf0;
+headerbar, .titlebar { background-image: linear-gradient(to bottom,#fbfbfd,#f6f6f8); color:#1c1c1e; border-bottom:1px solid rgba(15,18,30,.13); min-height:34px; }
+headerbar button, toolbar button, button, entry, spinbutton, searchentry {border-radius:8px; transition:background-color 140ms ease;}
+headerbar button:hover, toolbar button:hover {background-color:alpha(currentColor,.09);}
+button.suggested-action, switch:checked, scale highlight, progressbar progress, selection {background-image:none;background-color:#007aff;color:white;}
+popover > contents {background-color:rgba(250,250,253,.94); border:1px solid rgba(15,18,30,.13);border-radius:15px; padding:5px;}
+modelbutton, list row, .sidebar row {border-radius:7px;}
+.sidebar, placessidebar, filechooser .sidebar {background-color:#eaeaf0;color:#1c1c1e;}
+.sidebar row:selected, placessidebar row:selected {background-color:alpha(currentColor,.12);color:#1c1c1e;}
+tooltip {border-radius:9px;}
+
+button.titlebutton.close, .titlebar button.titlebutton.close.close, headerbar button.titlebutton.close, .titlebar button.titlebutton.close, .titlebar button.titlebutton.close:backdrop, windowcontrols button.close, windowcontrols button.close:backdrop, windowcontrols button.close:hover, .titlebar button.titlebutton.close:hover {
+ min-width:14px;min-height:14px;padding:0;margin:0 1px;border:0;border-radius:50%;
+ background-size:14px 14px;background-position:center;background-repeat:no-repeat;background-image:radial-gradient(circle closest-side,#ff5f57 85%,transparent 98%);background-color:transparent;
+ box-shadow:none;color:transparent;text-shadow:none;-gtk-icon-shadow:none;}
+headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hover, windowcontrols button.close:hover {color:rgba(30,20,20,.75);}
+
+button.titlebutton.minimize, .titlebar button.titlebutton.minimize.minimize, headerbar button.titlebutton.minimize, .titlebar button.titlebutton.minimize, .titlebar button.titlebutton.minimize:backdrop, windowcontrols button.minimize, windowcontrols button.minimize:backdrop, windowcontrols button.minimize:hover, .titlebar button.titlebutton.minimize:hover {
+ min-width:14px;min-height:14px;padding:0;margin:0 1px;border:0;border-radius:50%;
+ background-size:14px 14px;background-position:center;background-repeat:no-repeat;background-image:radial-gradient(circle closest-side,#febc2e 85%,transparent 98%);background-color:transparent;
+ box-shadow:none;color:transparent;text-shadow:none;-gtk-icon-shadow:none;}
+headerbar button.titlebutton.minimize:hover, .titlebar button.titlebutton.minimize:hover, windowcontrols button.minimize:hover {color:rgba(30,20,20,.75);}
+
+button.titlebutton.maximize, .titlebar button.titlebutton.maximize.maximize, headerbar button.titlebutton.maximize, .titlebar button.titlebutton.maximize, .titlebar button.titlebutton.maximize:backdrop, windowcontrols button.maximize, windowcontrols button.maximize:backdrop, windowcontrols button.maximize:hover, .titlebar button.titlebutton.maximize:hover {
+ min-width:14px;min-height:14px;padding:0;margin:0 1px;border:0;border-radius:50%;
+ background-size:14px 14px;background-position:center;background-repeat:no-repeat;background-image:radial-gradient(circle closest-side,#28c840 85%,transparent 98%);background-color:transparent;
+ box-shadow:none;color:transparent;text-shadow:none;-gtk-icon-shadow:none;}
+headerbar button.titlebutton.maximize:hover, .titlebar button.titlebutton.maximize:hover, windowcontrols button.maximize:hover {color:rgba(30,20,20,.75);}
