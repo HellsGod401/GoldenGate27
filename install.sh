@@ -25,7 +25,7 @@ if ! gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedes
     exit 1
 fi
 
-packages=(plank python3-gi gir1.2-dbusmenu-glib-0.4 dconf-cli fontconfig
+packages=(plank python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-dbusmenu-glib-0.4 dconf-cli fontconfig
           x11-utils pulseaudio-utils mint-themes mint-y-icons gvfs blueman)
 missing=()
 for package in "${packages[@]}"; do
@@ -40,6 +40,6 @@ fi
 
 if [[ -f backups/original/settings.json && ! -f backups/portable/files.json ]]; then
     echo 'GoldenGate27 уже установлен в этом профиле. Действующая резервная копия сохранена.'
-    exit 0
+    exec /usr/bin/python3 scripts/launcher.py install
 fi
 exec /usr/bin/python3 scripts/setup.py install

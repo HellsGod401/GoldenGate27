@@ -1,0 +1,21 @@
+#launchpad.dark { background: #0c1830; color: white; }
+#launchpad.light { background: #f1f7ff; color: #0b1c34; }
+#launchpad entry {
+  border-radius: 22px; background: rgba(235,247,255,.16);
+  border: 1px solid rgba(255,255,255,.38); color: inherit;
+  box-shadow: inset 0 1px rgba(255,255,255,.22); padding: 1px 15px;
+  font: 15px Inter;
+}
+#launchpad.light entry { background: rgba(255,255,255,.72); }
+#launchpad button {
+  background: transparent; color: inherit; border: 1px solid transparent;
+  box-shadow: none; padding: 0; min-width: 20px; min-height: 24px;
+  border-radius: 22px; outline: none; transition: background 120ms ease;
+}
+#launchpad button.tile:hover, #launchpad button.tile:focus {
+  background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.26);
+}
+#launchpad button.tile label { font: 500 14px Inter; }
+#launchpad.dark button.tile label { text-shadow: 0 1px 3px rgba(0,0,0,.65); }
+#launchpad button.dot { opacity: .46; font-size: 10px; }
+#launchpad button.current, #launchpad button.dot:hover { opacity: 1; font-size: 12px; }

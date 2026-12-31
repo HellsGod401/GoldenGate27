@@ -5,7 +5,7 @@ sandbox=$(mktemp -d)
 trap 'rm -rf -- "$sandbox"' EXIT
 mkdir -p "$sandbox"/{home,run,project}
 chmod 700 "$sandbox/run"
-cp -r applets configs dock Finder fonts icons scripts themes wallpapers ./*.sh "$sandbox/project/"
+cp -r applets configs dock Finder fonts icons launchpad scripts themes wallpapers ./*.sh "$sandbox/project/"
 # Neither the active project nor its instance marker participates in the test.
 rm -f "$sandbox/project/applets/goldengate@local/root.txt"
 cd "$sandbox/project"
@@ -20,6 +20,8 @@ gsettings set org.cinnamon next-desklet-id 12
 test -L "$HOME/.local/share/cinnamon/applets/goldengate@local"
 test -L "$HOME/.local/share/cinnamon/extensions/RoundedCorners@klangman"
 test -f "$HOME/.config/autostart/gg27-plank.desktop"
+test -f "$HOME/.local/share/applications/org.goldengate27.Launchpad.desktop"
+test -f "$HOME/.config/plank/dock1/launchers/gg27-apps.dockitem"
 /usr/bin/python3 - <<'PY'
 from gi.repository import Gio
 settings = Gio.Settings.new('org.cinnamon')
@@ -40,6 +42,8 @@ test "$(gsettings get org.cinnamon enabled-desklets)" = '@as []'
 test ! -e "$HOME/.local/share/cinnamon/applets/goldengate@local"
 test ! -e "$HOME/.local/share/cinnamon/extensions/RoundedCorners@klangman"
 test ! -e "$HOME/.config/autostart/gg27-plank.desktop"
+test ! -e "$HOME/.local/share/applications/org.goldengate27.Launchpad.desktop"
+test ! -e "$HOME/.config/plank/dock1/launchers/gg27-apps.dockitem"
 test ! -e "$HOME/.config/gtk-3.0/bookmarks"
 TEST
 printf '%s\n' 'Clean profile install, theme switches, repeat install and restore passed.'

@@ -15,6 +15,7 @@ from zipfile import ZipFile
 from gi.repository import Gio, GLib
 
 import profile as profile
+import launcher
 
 ROOT, HOME = profile.R, profile.H
 STATE = ROOT / 'backups/portable'
@@ -153,6 +154,7 @@ def switch(mode):
 
 
 def restore():
+    launcher.remove()
     manifest = json.loads(MANIFEST.read_text())
     use_journal()
     for entry, value in reversed(list(profile.journal.items())):
@@ -187,6 +189,7 @@ def restore():
 
 def install():
     if MANIFEST.exists():
+        launcher.install()
         print('GoldenGate27 уже установлен. Резервная копия сохранена.')
         return
     panel = plan_panel()
@@ -257,6 +260,7 @@ def install():
                     desktop_effects_map='traditional', desktop_effects_workspace=True,
                     desktop_effects_on_menus=True, alttab_switcher_style='icons+thumbnails',
                     **panel)
+        launcher.install()
     except BaseException:
         restore()
         raise
