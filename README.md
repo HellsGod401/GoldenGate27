@@ -1,10 +1,14 @@
 # GoldenGate27 · версия 4 для Linux Mint 27
 
 
+[Установка](#установка-на-чистый-linux-mint) · [Скриншоты](#скриншоты) · [Launchpad](#launchpad) · [Восстановление](#восстановление-после-установки)
+
+![Launchpad с сеткой приложений и поиском](docs/screenshots/launchpad.png)
+
 ## Установка на чистый Linux Mint
 
 1. Установите [Linux Mint 27 Cinnamon](https://linuxmint.com/download.php) по [официальной инструкции](https://linuxmint-installation-guide.readthedocs.io/en/latest/). Для GoldenGate27 нужен сеанс **Cinnamon на X11** и Cinnamon **6.8.x**. Проверка проводилась с Cinnamon 6.8.7.
-2. Распакуйте архив GoldenGate27 в постоянную папку, например в «Документы». Можно также клонировать приватный репозиторий, если у вас есть доступ. Откройте терминал внутри Cinnamon и перейдите в распакованную папку.
+2. Распакуйте архив GoldenGate27 в постоянную папку, например в «Документы». Можно также клонировать репозиторий командой `git clone https://github.com/HellsGod401/GoldenGate27.git`. Откройте терминал внутри Cinnamon и перейдите в распакованную папку.
 3. Выполните команду от своего пользователя.
 
    ```bash
@@ -23,6 +27,42 @@
 Откройте Launchpad значком сетки в Dock, из меню приложений Cinnamon или сочетанием **Super + A**. Начните вводить название программы. Enter открывает первый результат. Страницы переключаются колесом, жестом прокрутки, кнопками внизу и клавишами Page Up и Page Down. Нажмите Esc для выхода. В начале списка расположены избранные приложения Cinnamon.
 
 Launchpad работает как отдельное приложение GTK 3 и завершается после закрытия. Для установки в существующем профиле выполните в папке проекта `/usr/bin/python3 scripts/launcher.py install`. Чтобы убрать значки и сочетание клавиш, выполните `/usr/bin/python3 scripts/launcher.py remove`.
+
+## Скриншоты
+
+Нажмите на снимок, чтобы открыть его в полном размере.
+
+| Светлая тема и Nemo | Тёмная тема и Nemo |
+| :---: | :---: |
+| [![Светлая тема и Nemo](docs/screenshots/light.png)](docs/screenshots/light.png) | [![Тёмная тема и Nemo](docs/screenshots/dark.png)](docs/screenshots/dark.png) |
+
+| Сетка Launchpad | Поиск приложений |
+| :---: | :---: |
+| [![Сетка Launchpad](docs/screenshots/launchpad.png)](docs/screenshots/launchpad.png) | [![Поиск приложений](docs/screenshots/search.png)](docs/screenshots/search.png) |
+
+| Системное меню | Команды активного приложения |
+| :---: | :---: |
+| [![Системное меню](docs/screenshots/system-menu.png)](docs/screenshots/system-menu.png) | [![Команды активного приложения](docs/screenshots/file-menu.png)](docs/screenshots/file-menu.png) |
+
+| Пункт управления | Уведомления |
+| :---: | :---: |
+| [![Пункт управления](docs/screenshots/control.png)](docs/screenshots/control.png) | [![Уведомления](docs/screenshots/notification.png)](docs/screenshots/notification.png) |
+
+| Стеклянный Dock и увеличение значков | Миниатюра свёрнутого окна |
+| :---: | :---: |
+| [![Стеклянный Dock и увеличение значков](docs/screenshots/dock-glass.png)](docs/screenshots/dock-glass.png) | [![Миниатюра свёрнутого окна](docs/screenshots/dock-preview.png)](docs/screenshots/dock-preview.png) |
+
+| Genie во время сворачивания | Меню Window с миниатюрами |
+| :---: | :---: |
+| [![Genie во время сворачивания](docs/screenshots/genie.png)](docs/screenshots/genie.png) | [![Меню Window с миниатюрами](docs/screenshots/windows.png)](docs/screenshots/windows.png) |
+
+| Обзор окон | Рабочие столы |
+| :---: | :---: |
+| [![Обзор окон](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![Рабочие столы](docs/screenshots/spaces.png)](docs/screenshots/spaces.png) |
+
+| Календарь | Прогноз погоды |
+| :---: | :---: |
+| [![Календарь](docs/screenshots/calendar.png)](docs/screenshots/calendar.png) | [![Прогноз погоды](docs/screenshots/forecast.png)](docs/screenshots/forecast.png) |
 
 ## Восстановление после установки
 
@@ -58,7 +98,7 @@ Launchpad работает как отдельное приложение GTK 3 
 
 ## Управление
 
-- Логотип Apple открывает системное меню. Лупа справа открывает поиск и список приложений Cinnamon. Щелчок по имени приложения показывает действия с окном. После открытия меню ведите мышь по заголовкам, чтобы перейти к соседнему меню.
+- Значок моста открывает системное меню. Лупа справа открывает поиск и список приложений Cinnamon. Щелчок по имени приложения показывает действия с окном. После открытия меню ведите мышь по заголовкам, чтобы перейти к соседнему меню.
 - Справа от батареи расположен пункт управления. Из него доступны яркость, звук, настройки сети и Bluetooth и выбор темы. Кнопка «Не беспокоить» отключает показ уведомлений, «Уведомлять» возвращает их. Кнопка звука переключает приглушение. Значения яркости ограничены снизу 5 %.
 - View → Mission Control или Ctrl+Alt+↓ показывает окна. View → Spaces или Ctrl+Alt+↑ показывает рабочие пространства. Ctrl+Alt+←/→ переключает их.
 - Window показывает список и миниатюры доступных окон. Alt+Tab открывает встроенный переключатель. Подведите курсор к нижней кромке экрана. Задержите его над значком с открытым окном. Появится до трёх миниатюр. Для них нужны включённые подсказки Plank. Если у окна нет текстуры или оно не сообщает расположение значка, остаётся штатная подсказка. Линия слева от корзины входит в её значок. Положение закреплённых и временных приложений определяет Plank.
